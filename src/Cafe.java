@@ -1,11 +1,12 @@
-import java.util.ArrayList;
+
+import java.util.LinkedList;
 import java.util.List;
 
 public class Cafe {
-    private static List<String> readyMeals = new ArrayList<>();
+    private static List<String> ordersList = new LinkedList<>();
 
-    public static synchronized List<String> getReadyMeals() {
-        return readyMeals;
+    public static List<String> getOrdersList() {
+        return ordersList;
     }
 
     public void startCookingAndSelling() {

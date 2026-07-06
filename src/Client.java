@@ -1,50 +1,36 @@
-import java.util.ArrayList;
-import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
-
-public class Client extends Thread{
-    private List<Client> clientList = new ArrayList<>();
-
-    public List<Client> getClientList() {
-        return clientList;
-    }
-
+public class Client extends Thread {
     @Override
     public void run() {
-        for (int i = 1; i < 11; i++) {
-            Client client = new Client();
-            System.out.println("Клиент " + i + " зашел в кафе");
-                if(Cafe.getReadyMeals().isEmpty()) {
-
-                        System.out.println("Еды нет, посетитель " + i + " ожидает");
-                        clientList.add(client);
+        int i = 0;
+        while (true) {
+            synchronized (Cafe.getOrdersList()) {
+                i++;
+                System.out.println("Клиент  " + i + " зашел в кафе");
+                if (Cafe.getOrdersList().isEmpty()) {
+                    System.out.println("Еды нет, клиент " + i + " ждет");
                     try {
-                        client.sleep(1000);
+                        Cafe.getOrdersList().wait();
                     } catch (InterruptedException e) {
                         throw new RuntimeException(e);
                     }
-                    if(!Cafe.getReadyMeals().isEmpty()) {
-                        int index = ThreadLocalRandom.current().nextInt(Cafe.getReadyMeals().size());
-                        System.out.println("Клиент " + i + " съел " + Cafe.getReadyMeals().get(index));
-                        Cafe.getReadyMeals().remove(index);
-                    } else {
-                        try {
-                            client.sleep(1000);
-                        } catch (InterruptedException e) {
-                            throw new RuntimeException(e);
-                        }
-                        int index = ThreadLocalRandom.current().nextInt(Cafe.getReadyMeals().size());
-                        System.out.println("Клиент " + i + " съел " + Cafe.getReadyMeals().get(index));
-                        Cafe.getReadyMeals().remove(index);
-                    }
-            }
-                else {
-                    int index = ThreadLocalRandom.current().nextInt(Cafe.getReadyMeals().size());
-                    System.out.println("Клиент " + i + " съел " + Cafe.getReadyMeals().get(index));
-                    Cafe.getReadyMeals().remove(index);
                 }
+                if (!Cafe.getOrdersList().isEmpty()) {
+                     int index = ThreadLocalRandom.current().nextInt(Cafe.getOrdersList().size());
 
+                    System.out.println("Клиент " + i  + " съел " + Cafe.getOrdersList().get(index));
+                    Cafe.getOrdersList().remove(index);
+                }
+                if (Chef.getReadyMealsCount().size() >= 10 && Cafe.getOrdersList().isEmpty()) {
+                    System.out.println("Повар закончил, еды больше нет");
+                    break;
+                }
+            }
         }
     }
 }
+
+
+
+
